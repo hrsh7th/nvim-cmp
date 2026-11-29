@@ -124,15 +124,21 @@ wildmenu_entries_view.open = function(self, offset, entries)
     end
   end
 
+  local completion = config.get().window.completion
+  local border_info = window.get_border_info({ style = completion })
   self.entries_win:open({
     relative = 'editor',
     style = 'minimal',
-    row = vim.o.lines - 2,
+    row = math.max(0, vim.o.lines - 2 - border_info.vert),
     col = 0,
-    width = vim.o.columns,
+    width = math.max(1, vim.o.columns - border_info.horiz),
     height = 1,
-    zindex = 1001,
+    border = completion.border,
+    zindex = completion.zindex or 1001,
   })
+  if not self.entries_win:visible() then
+    return
+  end
   self:draw()
 
   if preselect > 0 and config.get().preselect == types.cmp.PreselectMode.Item then
