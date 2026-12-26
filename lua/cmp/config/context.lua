@@ -35,12 +35,18 @@ context.in_treesitter_capture = function(capture)
     col = col - 1
   end
 
-  local get_captures_at_pos = -- See neovim/neovim#20331
-    require('vim.treesitter').get_captures_at_pos -- for neovim >= 0.8 or require('vim.treesitter').get_captures_at_position -- for neovim < 0.8
+  local treesitter = require('vim.treesitter')
+  local captures
+  if treesitter.get_captures then
+    captures = treesitter.get_captures(buf, { row, col })
+  else
+    local get_captures_at_pos = treesitter.get_captures_at_pos or treesitter.get_captures_at_position
+    captures = get_captures_at_pos(buf, row, col)
+  end
 
   local captures_at_cursor = vim.tbl_map(function(x)
     return x.capture
-  end, get_captures_at_pos(buf, row, col))
+  end, captures)
 
   if vim.tbl_isempty(captures_at_cursor) then
     return false
