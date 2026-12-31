@@ -365,6 +365,13 @@ core.confirm = function(self, e, option, callback)
     end
     return
   end
+  -- The entry is stale if the cursor left its line, e.g. when <BS> joined it with the previous line.
+  if not api.is_cmdline_mode() and context.new().cursor.row ~= e.context.cursor.row then
+    if callback then
+      callback()
+    end
+    return
+  end
   e.confirmed = true
 
   debug.log('entry.confirm', e.completion_item)

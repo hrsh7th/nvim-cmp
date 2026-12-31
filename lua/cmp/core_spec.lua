@@ -60,6 +60,14 @@ describe('cmp.core', function()
         assert.are.same(state.cursor, { 1, 5 })
       end)
 
+      it('stale entry after the cursor moved to another line', function()
+        local state = confirm(keymap.t('ithree<CR>b'), keymap.t('<Up>'), {
+          label = 'bf',
+        })
+        assert.are.same(state.buffer, { 'three', 'b' })
+        assert.are.same(state.cursor, { 1, 1 })
+      end)
+
       it('insertText', function()
         local state = confirm('iA', 'IU', {
           label = 'AIUEO',
